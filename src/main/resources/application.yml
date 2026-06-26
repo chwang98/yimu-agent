@@ -18,10 +18,15 @@ spring:
       ddl-auto: update
     show-sql: false
     open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
 
 # Sa-Token
 sa-token:
   token-name: Authorization
+  token-prefix: Bearer
   timeout: 2592000
   active-timeout: -1
   is-concurrent: true
