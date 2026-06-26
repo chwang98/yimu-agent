@@ -1,12 +1,20 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAgent } from '../context/AgentContext'
 import ImportExcelModal from '../components/ImportExcelModal'
+import api from '../api'
 
 export default function Dashboard() {
   const navigate = useNavigate()
   const { setAgentOpen } = useAgent()
   const [importOpen, setImportOpen] = useState(false)
+  const [stats, setStats] = useState({ income: 0, expense: 0, balance: 0, month: '' })
+
+  useEffect(() => {
+    api.get('/bill/stats').then(res => {
+      if (res.code === 0) setStats(res.data)
+    }).catch(() => {})
+  }, [])
 
   return (
     <div>
@@ -14,18 +22,18 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <p className="text-sm text-gray-500 mb-2">本月收入</p>
-          <p className="text-2xl font-bold" style={{ color: '#2e7d32' }}>¥ --</p>
-          <p className="text-xs text-gray-400 mt-1">较上月 --</p>
+          <p className="text-2xl font-bold" style={{ color: '#2e7d32' }}>¥ {stats.income}</p>
+          <p className="text-xs text-gray-400 mt-1">{stats.month}</p>
         </div>
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <p className="text-sm text-gray-500 mb-2">本月支出</p>
-          <p className="text-2xl font-bold" style={{ color: '#d32f2f' }}>¥ --</p>
-          <p className="text-xs text-gray-400 mt-1">较上月 --</p>
+          <p className="text-2xl font-bold" style={{ color: '#d32f2f' }}>¥ {stats.expense}</p>
+          <p className="text-xs text-gray-400 mt-1">{stats.month}</p>
         </div>
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <p className="text-sm text-gray-500 mb-2">本月结余</p>
-          <p className="text-2xl font-bold" style={{ color: '#1976d2' }}>¥ --</p>
-          <p className="text-xs text-gray-400 mt-1">收支平衡</p>
+          <p className="text-2xl font-bold" style={{ color: stats.balance >= 0 ? '#1976d2' : '#d32f2f' }}>¥ {stats.balance}</p>
+          <p className="text-xs text-gray-400 mt-1">{stats.balance >= 0 ? '收支平衡或盈余' : '超支'}</p>
         </div>
       </div>
 

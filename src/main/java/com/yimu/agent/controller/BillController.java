@@ -14,6 +14,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -46,6 +49,26 @@ public class BillController {
     public Result<Map<String, Object>> upload(@RequestParam MultipartFile file) {
         Long userId = StpUtil.getLoginIdAsLong();
         Map<String, Object> result = billService.importExcel(file, userId);
+        return Result.success(result);
+    }
+
+    @GetMapping("/stats")
+    public Result<Map<String, Object>> stats() {
+        Long userId = StpUtil.getLoginIdAsLong();
+        LocalDate now = LocalDate.now();
+        LocalDate monthStart = now.withDayOfMonth(1);
+        LocalDate monthEnd = now.withDayOfMonth(now.lengthOfMonth());
+
+        BigDecimal income = billRecordRepository.sumAmountByUserIdAndTypeAndDateBetween(userId, "收入", monthStart, monthEnd);
+        BigDecimal expense = billRecordRepository.sumAmountByUserIdAndTypeAndDateBetween(userId, "支出", monthStart, monthEnd);
+        if (income == null) income = BigDecimal.ZERO;
+        if (expense == null) expense = BigDecimal.ZERO;
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("income", income);
+        result.put("expense", expense);
+        result.put("balance", income.subtract(expense));
+        result.put("month", now.getMonthValue() + "月");
         return Result.success(result);
     }
 
