@@ -1,4 +1,13 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAgent } from '../context/AgentContext'
+import ImportExcelModal from '../components/ImportExcelModal'
+
 export default function Dashboard() {
+  const navigate = useNavigate()
+  const { setAgentOpen } = useAgent()
+  const [importOpen, setImportOpen] = useState(false)
+
   return (
     <div>
       {/* 统计卡片 */}
@@ -24,24 +33,41 @@ export default function Dashboard() {
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-base font-semibold text-gray-700 mb-4">快捷操作</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <button className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all">
+          <button
+            onClick={() => setImportOpen(true)}
+            className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all"
+          >
             <span className="text-2xl">📤</span>
             <span className="text-sm text-gray-600">导入账单</span>
           </button>
-          <button className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all">
+          <button
+            onClick={() => navigate('/bills')}
+            className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all"
+          >
             <span className="text-2xl">📊</span>
             <span className="text-sm text-gray-600">收支报告</span>
           </button>
-          <button className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all">
+          <button
+            onClick={() => navigate('/bills')}
+            className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all"
+          >
             <span className="text-2xl">🔍</span>
             <span className="text-sm text-gray-600">筛选查询</span>
           </button>
-          <button className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all">
+          <button
+            onClick={() => setAgentOpen(true)}
+            className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-primary hover:shadow-sm transition-all"
+          >
             <span className="text-2xl">💬</span>
             <span className="text-sm text-gray-600">AI 分析</span>
           </button>
         </div>
       </div>
+
+      <ImportExcelModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+      />
     </div>
   )
 }

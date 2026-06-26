@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { AgentProvider, useAgent } from '../context/AgentContext'
 import AgentDrawer from './AgentDrawer'
 
 const menuItems = [
@@ -7,10 +7,10 @@ const menuItems = [
   { path: '/bills', label: '账单管理', icon: '📋' },
 ]
 
-export default function Layout({ children }) {
+function LayoutInner({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [agentOpen, setAgentOpen] = useState(false)
+  const { agentOpen, setAgentOpen } = useAgent()
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -33,7 +33,7 @@ export default function Layout({ children }) {
               key={item.path}
               onClick={() => navigate(item.path)}
               className={`w-full text-left px-5 py-3 flex items-center gap-3 transition-colors
-                ${location.pathname === item.path ? 'bg-white/10 border-l-3 border-primary' : 'hover:bg-white/5'}
+                ${location.pathname === item.path ? 'bg-white/10' : 'hover:bg-white/5'}
               `}
               style={location.pathname === item.path ? { borderLeft: '3px solid #1976d2' } : {}}
             >
@@ -55,7 +55,6 @@ export default function Layout({ children }) {
 
       {/* 主内容区 */}
       <main className="flex-1 flex flex-col min-h-screen">
-        {/* 顶部栏 */}
         <header className="bg-white shadow-sm px-6 py-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-700">
             {menuItems.find(m => m.path === location.pathname)?.label || ''}
@@ -65,7 +64,6 @@ export default function Layout({ children }) {
           </span>
         </header>
 
-        {/* 页面内容 */}
         <div className="flex-1 p-6 overflow-auto">
           {children}
         </div>
@@ -81,8 +79,15 @@ export default function Layout({ children }) {
         🤖
       </button>
 
-      {/* Agent 抽屉面板 */}
       <AgentDrawer open={agentOpen} onClose={() => setAgentOpen(false)} />
     </div>
+  )
+}
+
+export default function Layout({ children }) {
+  return (
+    <AgentProvider>
+      <LayoutInner>{children}</LayoutInner>
+    </AgentProvider>
   )
 }

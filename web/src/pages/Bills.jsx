@@ -1,7 +1,15 @@
 import { useState } from 'react'
+import ImportExcelModal from '../components/ImportExcelModal'
+import { useAgent } from '../context/AgentContext'
 
 export default function Bills() {
   const [bills] = useState([])
+  const [importOpen, setImportOpen] = useState(false)
+  const { setAgentOpen } = useAgent()
+
+  const handleImported = () => {
+    // TODO: 刷新账单列表
+  }
 
   return (
     <div>
@@ -28,6 +36,13 @@ export default function Bills() {
         </select>
         <div className="flex-1" />
         <button
+          onClick={() => setAgentOpen(true)}
+          className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:border-primary hover:text-primary transition-colors"
+        >
+          💬 AI 分析
+        </button>
+        <button
+          onClick={() => setImportOpen(true)}
           className="px-4 py-2 text-white text-sm rounded-lg hover:shadow-md transition-all"
           style={{ backgroundColor: '#1976d2' }}
         >
@@ -85,6 +100,12 @@ export default function Bills() {
           </div>
         )}
       </div>
+
+      <ImportExcelModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={handleImported}
+      />
     </div>
   )
 }
