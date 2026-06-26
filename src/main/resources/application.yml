@@ -5,7 +5,7 @@ spring:
   application:
     name: yimu-agent
   datasource:
-    url: jdbc:h2:mem:yimu_agent;DB_CLOSE_DELAY=-1;MODE=MySQL
+    url: jdbc:h2:file:./data/yimu_agent;DB_CLOSE_DELAY=-1;MODE=MySQL;AUTO_RECONNECT=TRUE
     driver-class-name: org.h2.Driver
     username: sa
     password:
